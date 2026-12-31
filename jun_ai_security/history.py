@@ -22,7 +22,8 @@ class History:
                 if not stat.S_ISREG(st.st_mode) or st.st_uid!=os.getuid() or st.st_mode&0o077:
                     raise ValueError("履歴ファイルは所有者のみアクセス可能な通常ファイルが必要です")
             target=str(path)
-        else: target=":memory:"
+        else:
+            target=":memory:"
         self.conn=sqlite3.connect(target,check_same_thread=False)
         self.conn.execute("CREATE TABLE IF NOT EXISTS reports(id TEXT PRIMARY KEY, observed_at TEXT NOT NULL, payload TEXT NOT NULL)")
         self.conn.commit()
@@ -42,4 +43,5 @@ class History:
             row=self.conn.execute("SELECT payload FROM reports WHERE id=?",(id,)).fetchone()
         return json.loads(row[0]) if row else None
     def close(self):
-        with self.lock: self.conn.close()
+        with self.lock:
+            self.conn.close()
