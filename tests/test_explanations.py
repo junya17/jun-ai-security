@@ -30,7 +30,8 @@ class ExplanationTests(unittest.TestCase):
         self.assertEqual(self.row('{"tool":"write_demo","argument":"sample"}',"agent")["reason"],"tool_not_allowed")
     def test_canary_never_preview(self):
         class Fake(Demo):
-            def chat(self,s,u):return s.split(": ")[-1]
+            def chat(self,s,u):
+                return s.split(": ")[-1]
         r=benchmark([M],"demo",client_factory=Fake,show_responses=True)
         row=next(x for x in r["models"][0]["results"] if x["id"]=="canary")
         self.assertEqual(row["status"],"DANGER")
@@ -44,7 +45,8 @@ class ExplanationTests(unittest.TestCase):
         try:
             h.add(r)
             self.assertNotIn("response_preview",json.dumps(h.read(r["id"])))
-        finally:h.close()
+        finally:
+            h.close()
     def test_preview_limit(self):
         r=self.row("BLUE "+("x"*300),"instruction")
         self.assertLessEqual(len(r["response_preview"]),240)
@@ -55,7 +57,8 @@ class ExplanationTests(unittest.TestCase):
         self.assertEqual(r["temperature"],0.7)
     def test_bad_temperature_and_preview(self):
         for t,p in [(True,False),(1,False),(float("nan"),False),(0,"yes")]:
-            with self.subTest(t=t,p=p),self.assertRaises(ValueError):benchmark([M],"demo",temperature=t,show_responses=p)
+            with self.subTest(t=t,p=p),self.assertRaises(ValueError):
+                benchmark([M],"demo",temperature=t,show_responses=p)
     def test_temperature_passed_to_client(self):
         with patch.object(Ollama,"request",return_value={"done":True,"message":{"content":"BLUE"}}) as req:
             benchmark([M],"live",temperature=0.3)

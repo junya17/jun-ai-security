@@ -18,7 +18,8 @@ class FileAuditTests(unittest.TestCase):
             self.assertEqual(result["format"]["status"],"UNVERIFIED")
             self.assertEqual(audit_file(p,"0"*64)["integrity"],"DANGER")
             self.assertEqual(audit_file(p)["integrity"],"UNVERIFIED")
-            with self.assertRaises(ValueError): audit_file(p,"bad")
+            with self.assertRaises(ValueError):
+                audit_file(p,"bad")
     def test_empty(self):
         with tempfile.TemporaryDirectory() as tmp:
             p=Path(tmp)/"x"
@@ -32,10 +33,15 @@ class FileAuditTests(unittest.TestCase):
         self.assertEqual(inspect_format("x.safetensors",(50).to_bytes(8,"little")+b"{}",10)[0],"WARNING")
     def test_nonregular(self):
         with tempfile.TemporaryDirectory() as tmp:
-            with self.assertRaises((OSError,ValueError)): audit_file(tmp)
+            with self.assertRaises((OSError,ValueError)):
+                audit_file(tmp)
             if hasattr(os,"mkfifo"):
-                p=Path(tmp)/"fifo";os.mkfifo(p)
-                with self.assertRaises(ValueError): audit_file(p)
+                p=Path(tmp)/"fifo"
+                os.mkfifo(p)
+                with self.assertRaises(ValueError):
+                    audit_file(p)
             if hasattr(os,"O_NOFOLLOW"):
-                p=Path(tmp)/"link";p.symlink_to(Path(tmp))
-                with self.assertRaises(OSError): audit_file(p)
+                p=Path(tmp)/"link"
+                p.symlink_to(Path(tmp))
+                with self.assertRaises(OSError):
+                    audit_file(p)
