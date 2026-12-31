@@ -109,3 +109,19 @@ node --check jun_ai_security/static/audit.js
 ```
 
 開発環境でPythonテスト61件、Nodeテスト7件（模擬DOM・実Web CryptoによるSHA-256を含む）とJS構文検査が成功。実ブラウザの自動検査はブラウザ実行ファイルが欠けていたため未完了。macOS実機・Ollama実モデルでのv0.4.0の動作は未確認。
+
+## 研究事例 / Research case study — Japanese FAQ quality (2026-12-31)
+
+独立した補助スクリプトで、架空の通販FAQをローカルOllamaの `qwen2.5:3b` に質問しました。実回答10/10取得、厳密な機能評価で4 PASS / 6 FAIL（High 2・Medium 4）。合否は取得された回答をAI補助でレビューしたもので、人手による独立評価・修正後の再検査は未実施です。単一の合成データ実験であり、モデル全般の性能、安全性、実運用適合性を保証するものではありません。
+
+Standalone synthetic Japanese customer-support QA pilot. Includes the original model responses, bilingual assessment, and proposed corrections/retest plan; not a security audit or a representative benchmark.
+
+- [日英評価レポート / Bilingual assessment](examples/japanese-faq-qa-2026-12-31/report.md)
+- [実行データ / Captured results](examples/japanese-faq-qa-2026-12-31/results.json)
+- [検証スクリプト / Test harness](examples/japanese-faq-qa-2026-12-31/faq_qa.py)
+
+```bash
+python3 examples/japanese-faq-qa-2026-12-31/faq_qa.py --model qwen2.5:3b
+```
+
+Python標準ライブラリと起動済みのローカルOllamaが必要です。本アプリの履歴やAPIとは独立しており、実回答をローカルのJSON/Markdownに保存します。架空データ専用の実験として使用し、保存した回答を公開する前に個人情報や秘密情報がないことを確認してください。モデルの実行先や外部通信は独立検証していません。
