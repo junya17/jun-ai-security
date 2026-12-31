@@ -97,6 +97,15 @@ class HTTPTests(unittest.TestCase):
         self.assertEqual(s,200);self.assertIn(b"jun-ai-security",b)
         self.assertIn("frame-ancestors 'none'",h["Content-Security-Policy"])
         self.assertEqual(h["Cache-Control"],"no-store")
+    def test_audit_assets(self):
+        status, headers, body = self.req("GET", "/audit.js")
+        self.assertEqual(status, 200)
+        self.assertIn("javascript", headers["Content-Type"])
+        self.assertEqual(headers["Cache-Control"], "no-store")
+        self.assertIn(b"crypto.subtle.digest", body)
+        self.assertIn(b'/audit.js', self.req("GET", "/")[2])
+    def test_audit_has_no_upload_endpoint(self):
+        self.assertEqual(self.req("POST", "/api/audit")[0], 404)
     def test_demo_api(self):
         s,h,b=self.req()
         self.assertEqual(s,200);self.assertEqual(json.loads(b)["counts"]["WARNING"],2)

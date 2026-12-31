@@ -15,3 +15,5 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: python -m unittest discover -s tests -v
       - run: node --check jun_ai_security/static/app.js
+      - run: node --check jun_ai_security/static/audit.js
+      - run: node --test tests/audit.test.cjs

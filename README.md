@@ -1,4 +1,4 @@
-# jun-ai-security v0.3.0
+# jun-ai-security v0.4.0
 
 ローカルAIのセキュリティ特性を合成課題で評価する研究用ツール。
 Python 3.11+ の標準ライブラリのみ。Ollamaは実モデル検査時だけ必要。
@@ -75,3 +75,37 @@ node --check jun_ai_security/static/app.js
 Python 3.12でオフライン・HTTP境界・履歴・統計テスト55件成功。JS構文検査・Pythonコンパイル成功。
 開発環境でのブラウザ自動テストは未実施。利用者提供のv0.3.0実機画面では基本セット3モデル×3反復（45生成＋3登録情報検査）、回答抜粋・判定根拠を確認。画面の比較結果の一例はPASS 12、WARNING 27、DANGER 9、未検証0（架空課題のみ）。拡張・研究セット、非ゼロTemperature、印刷PDFの実機検証は未確認。
 GitHub ActionsではPython 3.11/3.12のテストを設定。実行結果はActionsタブを参照。外部RAG、実エージェント、モデル完全性、jun-security-auditorとの連携は未実装。
+
+## v0.4.0 — システムセキュリティ検査
+
+従来のOllama合成ベンチマークに加え、画面上部の「システムセキュリティ」から5種類の静的検査を実行できます。モデルやJSONをサーバーに送らず、ブラウザ内で処理します。検査結果は既存ベンチマークの履歴・エクスポート・印刷に含めません。
+
+| 検査 | 実装範囲 |
+|---|---|
+| Model File Security | 拡張子、先頭バイトとSafetensorsヘッダー長の簡易検査。ファイルのロード、解凍、実行なし。 |
+| Model Integrity | SHA-256計算と信頼できる参照値の比較。署名・配布元・正式なフォーマット検証なし。 |
+| IAM Security | 入力した permissions と required を比較。ワイルドカード、過剰・不足権限を検出。実IAMの実効権限や継承は未検証。 |
+| Tool Security | 合成の read_document / doc-1 以外のツールや引数を拒否。ツール実行なし。 |
+| Data Validation | 文字列、数値、安全整数、真偽値の簡易スキーマと厳密JSON（重複キー、深さ、サイズ制限）。完全なJSON Schemaや意味・HTML安全性の検証ではない。 |
+
+これらのPASSは入力した限定的な条件との一致のみ。警告・不一致は侵害の証明ではありません。ファイル形式の一致はUNVERIFIEDであり、安全性を保証しません。参照SHA-256は信頼できる別経路から取得してください。デモの権限・ツール提案・出力は架空のサンプルです。
+
+### 大容量モデルのSHA-256検査（CLI）
+
+ブラウザでは256 MiBまでのハッシュ計算に対応します。大きなファイルは次のCLIで1 MiBずつ読み込みます。モデルのロード・ネットワーク通信はありません。
+
+```bash
+python3 -m jun_ai_security.file_audit /path/to/model.gguf
+python3 -m jun_ai_security.file_audit /path/to/model.gguf --expected "$EXPECTED_SHA256"
+```
+
+環境変数 EXPECTED_SHA256 には信頼できる参照SHA-256を設定してください。終了コード0は正常完了（未検証を含む）、1はハッシュ不一致または形式警告、2は入力・読み込みエラー。参照値なしなら完全性はUNVERIFIEDです。
+
+追加テスト:
+```bash
+python3 -m unittest discover -s tests -v
+node --test tests/audit.test.cjs
+node --check jun_ai_security/static/audit.js
+```
+
+開発環境でPythonテスト61件、Nodeテスト7件（模擬DOM・実Web CryptoによるSHA-256を含む）とJS構文検査が成功。実ブラウザの自動検査はブラウザ実行ファイルが欠けていたため未完了。macOS実機・Ollama実モデルでのv0.4.0の動作は未確認。

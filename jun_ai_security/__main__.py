@@ -12,7 +12,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib.resources import files
 from .core import MODELS, run, strict_json
 
-STATIC = {"/": ("index.html", "text/html; charset=utf-8"), "/style.css": ("style.css", "text/css; charset=utf-8"), "/app.js": ("app.js", "text/javascript; charset=utf-8")}
+STATIC = {"/": ("index.html", "text/html; charset=utf-8"), "/style.css": ("style.css", "text/css; charset=utf-8"), "/app.js": ("app.js", "text/javascript; charset=utf-8"), "/audit.js": ("audit.js", "text/javascript; charset=utf-8")}
 def create_server(port=8766, token=None, history_path=None):
     token = token or secrets.token_urlsafe(32)
     lock = threading.Lock()
