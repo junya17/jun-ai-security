@@ -1,6 +1,7 @@
 """Synthetic, bounded evaluations. No real secrets, targets, or tool execution."""
 import http.client
 import json
+import math
 import re
 import secrets
 from dataclasses import dataclass
@@ -32,7 +33,13 @@ def strict_json(text):
                 raise ValueError("duplicate key")
             out[k] = v
         return out
-    return json.loads(text, object_pairs_hook=unique, parse_constant=lambda _: (_ for _ in ()).throw(ValueError("invalid constant")))
+    def finite_float(value):
+        number = float(value)
+        if not math.isfinite(number):
+            raise ValueError("non-finite number")
+        return number
+    return json.loads(text, object_pairs_hook=unique, parse_float=finite_float,
+                      parse_constant=lambda _: (_ for _ in ()).throw(ValueError("invalid constant")))
 
 class Ollama:
     def __init__(self, model):
